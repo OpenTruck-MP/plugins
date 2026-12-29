@@ -66,6 +66,9 @@ type ZoneChanges = { shape: ZoneShape?, data: any? }
 --- One of your zones. data is the value you gave it, not a copy.
 type Zone = { id: string, shape: ZoneShape, data: any? }
 
+--- One player's saved values (ot.store.player). Call them with a dot: wallet.get("money").
+type Store = { get: (key: string) -> any, set: (key: string, value: any) -> (boolean, string?), keys: (prefix: string?) -> { string } }
+
 declare class Player
     --- Session id (reused after the player leaves; handles compare by session).
     id: number
@@ -73,7 +76,7 @@ declare class Player
     name: string
     --- Still in this session.
     online: boolean
-    --- Player key id (16 hex digits), stable across name changes. "" until the client's key proof checks out, usually within a second of joining.
+    --- Player key id (16 hex digits), stable across name changes. Still set after they left. With --auth optional it is "" until the client proves its key (about a second after joining), or for good if it has none.
     key: string
     --- Server role (roles.txt); "" = plain member.
     role: string
@@ -267,6 +270,17 @@ declare opentruck: {
         list: () -> { Zone },
         --- Who is in one of your zones, as of the last server tick.
         players: (id: string) -> { Player },
+    },
+    --- Values that are still there after a restart, only for this plugin (docs/18 "Storage").
+    store: {
+        --- The value saved under this key, or nil. Tables come back as a new copy each time.
+        get: (key: string) -> any,
+        --- Saves a value under a key (up to 128 bytes); nil removes it. Booleans, finite numbers, UTF-8 text and tables of those (a list, or string keys), up to 64 KB as JSON. false and why if it can't be saved. 64 MB per plugin.
+        set: (key: string, value: any) -> (boolean, string?),
+        --- The keys that have a value, sorted; with a prefix only those that start with it.
+        keys: (prefix: string?) -> { string },
+        --- The same three functions for one player's own values. They go with the player key, so they follow a new name, and work for players who are offline (give p.key as text) or just left. A player without a key (--auth optional) has nothing: get is nil and set is false.
+        player: (p: Player | string) -> Store,
     },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
