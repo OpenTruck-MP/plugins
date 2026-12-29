@@ -112,8 +112,8 @@ export type Player = {
     setMapHidden: (self: Player, hidden: boolean) -> boolean,
     --- Kick with an optional reason shown to them (60 s rejoin block). false if gone.
     kick: (self: Player, reason: string?) -> boolean,
-    --- Ban their IP, name and key, like `ban <id>`. false if gone.
-    ban: (self: Player, reason: string?) -> boolean,
+    --- Ban their key, and their IP for a day, like `ban <id>`. No hours = permanent. false if gone.
+    ban: (self: Player, reason: string?, hours: number?) -> boolean,
     --- A line in their log (<= 200 bytes). false if gone.
     send: (self: Player, text: string) -> boolean,
 }

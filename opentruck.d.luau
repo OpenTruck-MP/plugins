@@ -111,8 +111,8 @@ declare class Player
     function setMapHidden(self, hidden: boolean): boolean
     --- Kick with an optional reason shown to them (60 s rejoin block). false if gone.
     function kick(self, reason: string?): boolean
-    --- Ban their IP, name and key, like `ban <id>`. false if gone.
-    function ban(self, reason: string?): boolean
+    --- Ban their key, and their IP for a day, like `ban <id>`. No hours = permanent. false if gone.
+    function ban(self, reason: string?, hours: number?): boolean
     --- A line in their log (<= 200 bytes). false if gone.
     function send(self, text: string): boolean
 end
