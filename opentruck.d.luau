@@ -282,6 +282,15 @@ declare opentruck: {
         --- The same three functions for one player's own values. They go with the player key, so they follow a new name, and work for players who are offline (give p.key as text) or just left. A player without a key (--auth optional) has nothing: get is nil and set is false.
         player: (p: Player | string) -> Store,
     },
+    --- SQL on this plugin's own SQLite file, the one ot.store uses. For data that ot.store is too simple for.
+    db: {
+        --- Runs one SQL statement and returns its rows, each a table by column name; NULL is a missing field. Put values in as ? and give them after the SQL, never paste them into the text. Errors when the SQL is wrong.
+        query: (sql: string, ...any) -> { { [string]: any } },
+        --- Runs one SQL statement, returns how many rows it changed. The same ? values as query. CREATE TABLE goes here too.
+        exec: (sql: string, ...any) -> number,
+        --- Runs fn: all of its changes (ot.db and ot.store) are saved, or none if it errors. The error goes on to the caller. Returns what fn returned. Also a lot faster for many writes.
+        transaction: (fn: () -> ...any) -> ...any,
+    },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
     --- This plugin, from its plugin.toml.
