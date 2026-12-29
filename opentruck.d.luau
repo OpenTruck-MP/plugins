@@ -54,6 +54,18 @@ type Contact = { ghosted: boolean, closing: number, part: VehiclePart, otherPart
 --- beforeContact details. gap: metres between them; closing: m/s; seconds: until the boxes meet if both keep their velocity; throttle: p's pedal 0..1 (0 when their client doesn't send it).
 type ContactWarning = { gap: number, closing: number, seconds: number, throttle: number, part: VehiclePart, otherPart: VehiclePart, ghosted: boolean }
 
+--- A circle around x/z with radius r (metres, up to 100000). It counts at any height.
+type ZoneShape = { circle: { x: number, z: number, r: number } }
+
+--- A zone to make: your own name for it (up to 64 characters), where it is, and anything you want back in the events.
+type ZoneSpec = { id: string, shape: ZoneShape, data: any? }
+
+--- ot.zones.update: the fields to change.
+type ZoneChanges = { shape: ZoneShape?, data: any? }
+
+--- One of your zones. data is the value you gave it, not a copy.
+type Zone = { id: string, shape: ZoneShape, data: any? }
+
 declare class Player
     --- Session id (reused after the player leaves; handles compare by session).
     id: number
@@ -160,6 +172,10 @@ declare opentruck: {
     onClientMessage: (handler: (p: Player, msg: any) -> ()) -> (),
     --- Two players' trucks or trailers touched (their boxes met; checked 10 times a second from their positions, so a glancing hit between two updates can be missed). Once per touch: again only after they were 0.5 m apart. Sizes are estimates from the wheel positions (generic for clients older than 2026-10-17). Also fires for ghosts (contact.ghosted).
     onContact: (handler: (p: Player, other: Player, contact: Contact) -> ()) -> (),
+    --- A player's truck drove into one of your zones (ot.zones), or was in it when you made it. Checked 10 times a second from their positions; driving through a small zone between two checks counts, as an enter and an exit.
+    onZoneEnter: (handler: (p: Player, zone: Zone) -> ()) -> (),
+    --- A player's truck left one of your zones: 2 m past the edge, so parking on it doesn't repeat. Also when they leave the server (p.online is false then).
+    onZoneExit: (handler: (p: Player, zone: Zone) -> ()) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.
@@ -237,6 +253,21 @@ declare opentruck: {
     },
     --- `p` is about to run into `other`: the gap between them (truck and trailer boxes) is at most `metres`, they close in at >= 1 m/s with `p` moving towards `other`, their boxes meet within 10 s if both keep their velocity (passing alongside doesn't count), and `p` shows no sign of slowing down (no brake pedal, no measured deceleration). Once per approach: it fires again only after the gap opened past `metres` + 25% (at least 2 m). A head-on approach fires for both. Checked 10 times a second. 0 < metres <= 500, up to 32 registrations per plugin.
     beforeContact: (metres: number, handler: (p: Player, other: Player, warning: ContactWarning) -> ()) -> (),
+    --- Areas on the map that tell your plugin who drives in and out (docs/18 "Zones").
+    zones: {
+        --- Makes a zone. onZoneEnter runs with the next server tick for players who are already in it. false and why if you have one with this id already, or 1000 zones. Zones aren't saved: make them again when your plugin loads.
+        create: (zone: ZoneSpec) -> (boolean, string?),
+        --- Moves or resizes one of your zones, or gives it other data: only the fields you give. Players it moves onto or away from get their enter or exit.
+        update: (id: string, changes: ZoneChanges) -> (boolean, string?),
+        --- Removes one of your zones, without an onZoneExit for the players in it. false if you have none with this id.
+        remove: (id: string) -> boolean,
+        --- One of your zones, or nil.
+        get: (id: string) -> Zone?,
+        --- All your zones.
+        list: () -> { Zone },
+        --- Who is in one of your zones, as of the last server tick.
+        players: (id: string) -> { Player },
+    },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
     --- This plugin, from its plugin.toml.
