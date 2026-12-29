@@ -1,0 +1,9 @@
+# Break reminder (docs/18 "Client fatigue API"): HUD banners while the driver is tired or a mandatory break is due, a toast
+# when that changes, and /rest to reset both timers (the server part asks the client part, which calls ot.fatigue.reset).
+# The example for the fatigue permission; reading alone would only need "telemetry".
+id = "break_reminder"
+name = "Break reminder"
+version = "1.0"
+author = "opentruck"
+api = 1
+permissions = ["ui", "net", "fatigue"]

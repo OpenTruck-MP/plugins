@@ -1,0 +1,8 @@
+{
+    "languageMode": "strict",
+    "aliases": {
+        "opentruck": "./opentruck",
+        "shared": "../shared",
+        "server": "."
+    }
+}

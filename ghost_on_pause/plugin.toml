@@ -1,0 +1,7 @@
+# Example: the clients' own "ghost paused players" rule (rvghost auto) as a server plugin (docs/18 "World").
+id = "ghost_on_pause"
+name = "Ghost on pause"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = false   # set to true to take the ghost policy over from the clients

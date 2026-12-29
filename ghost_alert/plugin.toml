@@ -1,0 +1,8 @@
+# Example client plugin (docs/18 "Client plugins"): tells the player while other players drive through them.
+# No server part: the server only packs client/ (and shared/) and offers it to everyone who joins.
+id = "ghost_alert"
+name = "Ghost alert"
+version = "1.0"
+author = "opentruck"
+api = 1
+permissions = ["ui", "telemetry"]

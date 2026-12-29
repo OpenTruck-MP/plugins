@@ -1,0 +1,7 @@
+# Example server plugin (Plugins-Plan.md, docs/18). Copy the folder next to the server's plugins\ to try it.
+id = "welcome"        # must match the folder name
+name = "Welcome"
+version = "1.0"
+author = "opentruck"
+api = 1
+# main = "server/main.luau"   (the default; init.luau also works)

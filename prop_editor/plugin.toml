@@ -1,0 +1,8 @@
+# Prop editor (docs/18 "Prop editor"): /place <model>, then place props where you aim with a preview and hotkeys.
+# client/ does the UX (place mode, keys, toasts); server/ decides (role check, limits) and calls ot.props.spawn.
+id = "prop_editor"
+name = "Prop editor"
+version = "1.0"
+author = "opentruck"
+api = 1
+permissions = ["ui", "world", "input", "net"]

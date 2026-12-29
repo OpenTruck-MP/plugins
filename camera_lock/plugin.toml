@@ -1,0 +1,9 @@
+# Camera lock (docs/18 "Client camera API"): /cam force <camera>|off and /cam allow <camera> ...|all set the caller's own
+# camera through the client part (ot.camera.force / allow). The example for the camera permission; a server script can send
+# the same messages to keep players in the cab in a zone, for example.
+id = "camera_lock"
+name = "Camera lock"
+version = "1.0"
+author = "opentruck"
+api = 1
+permissions = ["ui", "net", "camera"]

@@ -1,0 +1,7 @@
+# Example: players' map dots in their role colour, and /maphide for staff (docs/18 "Map dots").
+id = "map_roles"
+name = "Map dots by role"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = true

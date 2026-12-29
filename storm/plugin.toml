@@ -1,0 +1,6 @@
+# Example: weather policy (docs/18 "World"). A storm every evening, otherwise the server's own roll.
+id = "storm"
+name = "Evening storm"
+version = "1.0"
+author = "opentruck"
+api = 1

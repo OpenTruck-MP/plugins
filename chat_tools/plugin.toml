@@ -1,0 +1,6 @@
+# Example: chat hooks (docs/18 "Chat"): a message of the day, a word filter and a few /commands.
+id = "chat_tools"
+name = "Chat tools"
+version = "1.0"
+author = "opentruck"
+api = 1

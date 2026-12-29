@@ -1,0 +1,6 @@
+# Example: rotating server contracts near the players (docs/18 "World"). Posts a few jobs, swaps the oldest one out every so often; /depot.
+id = "job_board"
+name = "Job board"
+version = "1.0"
+author = "opentruck"
+api = 1

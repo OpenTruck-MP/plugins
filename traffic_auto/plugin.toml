@@ -1,0 +1,7 @@
+# Example: the server's --traffic auto rule as a plugin (docs/18 "World"), for A/B against the native one.
+id = "traffic_auto"
+name = "Traffic auto"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = false   # set to true to take the traffic policy over from --traffic
