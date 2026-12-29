@@ -47,7 +47,7 @@ local function contract_near(x: number, z: number): ot.JobSpec?
         local src = pick(sources)
         local what = src and pick(cargo(src.company).sends)
         if src and what then
-            local targets = {}
+            local targets: { ot.JobPoint } = {}
             for _, dst in points do
                 local km = math.sqrt((dst.x - src.x) ^ 2 + (dst.z - src.z) ^ 2) * KM_PER_METRE
                 if dst.city ~= src.city and km >= MIN_KM and km <= MAX_KM and accepts(dst.company, what) then
@@ -64,7 +64,7 @@ local function contract_near(x: number, z: number): ot.JobSpec?
 end
 
 local function next_contract(): ot.JobSpec
-    local located = {}
+    local located: { ot.Player } = {}
     for _, p in ot.players() do
         if p.hasPosition then
             table.insert(located, p)
@@ -123,6 +123,6 @@ ot.onCommand("depot", function(p, args)
     end
     for i, point in near do
         local dlc = if point.dlc ~= "" then ` [{point.dlc}]` else ""
-        p:send(`{i}. {point.company} in {point.cityName}, {math.floor(point.distance + 0.5)} m{dlc}`)
+        p:send(`{i}. {point.company} in {point.cityName}, {math.floor((point.distance or 0) + 0.5)} m{dlc}`)
     end
 end, "/depot [n]: the job points (companies) nearest to you")
