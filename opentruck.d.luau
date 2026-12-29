@@ -124,6 +124,12 @@ declare class Player
     mapHidden: boolean
     --- Hides their dot from every other player's world map and minimap (they still see their own truck). Undone when your plugin unloads. false if they are gone.
     function setMapHidden(self, hidden: boolean): boolean
+    --- Their balance on this server, shared by all plugins. Not the money in their game. 0 for a player without a key.
+    money: number
+    --- Adds a whole number to their balance; a negative one takes. false and why when they don't have enough: nothing changes then.
+    function addMoney(self, amount: number): (boolean, string?)
+    --- Sets their balance, a whole number from 0.
+    function setMoney(self, amount: number): (boolean, string?)
     --- Kick with an optional reason shown to them (60 s rejoin block). false if gone.
     function kick(self, reason: string?): boolean
     --- Ban their key, and their IP for a day, like `ban <id>`. No hours = permanent. false if gone.
@@ -290,6 +296,15 @@ declare opentruck: {
         exec: (sql: string, ...any) -> number,
         --- Runs fn: all of its changes (ot.db and ot.store) are saved, or none if it errors. The error goes on to the caller. Returns what fn returned. Also a lot faster for many writes.
         transaction: (fn: () -> ...any) -> ...any,
+    },
+    --- Balances by player key, for players who are offline. For someone online: p.money, p:addMoney, p:setMoney.
+    money: {
+        --- A player's balance, also for someone offline (give p.key as text).
+        get: (p: Player | string) -> number,
+        --- p:addMoney(amount), also for someone offline.
+        add: (p: Player | string, amount: number) -> (boolean, string?),
+        --- p:setMoney(amount), also for someone offline.
+        set: (p: Player | string, amount: number) -> (boolean, string?),
     },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
