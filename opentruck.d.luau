@@ -116,6 +116,14 @@ declare class Player
     rpm: number
     --- Their client sends pedals and gear (2026-10-17 or newer); false = throttle/brake/clutch/gear read 0.
     hasInputs: boolean
+    --- The truck they drive, like "peterbilt.389". "" until their game sent it, about a second after joining.
+    truck: string
+    --- The same to show to people, like "Peterbilt 389".
+    truckName: string
+    --- The type of the coupled trailer, like "box" or "flatbed". "" without one.
+    trailer: string
+    --- What's in the coupled trailer, named like in ot.jobs. "" if it's empty or there is none.
+    cargo: string
     --- Their game is paused.
     paused: boolean
     --- A state arrived since joining (x/y/z are valid).
