@@ -326,6 +326,19 @@ declare opentruck: {
     },
     --- This plugin's settings: the defaults in its settings.toml, with what the host changed in plugin_settings/<id>.toml. Read-only, and read again when the plugin is loaded.
     settings: { [string]: any },
+    --- Other plugins on this server, by their id.
+    plugins: {
+        --- Lets other plugins call fn with ot.plugins.call. `from` is the id of the plugin that calls. If fn errors, they get the error and it doesn't count against this plugin.
+        provide: (name: string, fn: (from: string, ...any) -> ...any) -> (),
+        --- Calls what another plugin provides, like pcall: true and what it returned, or false and why (it isn't running, has no such function, or had an error). Values are copied: nil, booleans, numbers, text, players and tables of those, up to 256 KB. Its time counts as yours. A plugin that is waiting for you can't be called back.
+        call: (plugin: string, name: string, ...any) -> (boolean, ...any),
+        --- Tells every plugin that listens with ot.plugins.on, on the next tick. The same values as call. false and why if it can't be sent.
+        emit: (event: string, ...any) -> (boolean, string?),
+        --- Runs fn when that plugin emits the event. It may be loaded later or reload, this goes on.
+        on: (plugin: string, event: string, fn: (...any) -> ()) -> (),
+        --- Whether a plugin with this id is loaded and has a server part.
+        running: (plugin: string) -> boolean,
+    },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
     --- This plugin, from its plugin.toml.
