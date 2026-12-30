@@ -69,6 +69,9 @@ local function place(p: any, msg: { [string]: any })
     if not model or type(pose) ~= "table" then
         return reply(p, { op = "error", why = "bad request" })
     end
+    if not ot.props.allowed(model) then
+        return reply(p, { op = "error", why = "this server doesn't allow that model" })
+    end
     local x, y, z = num(pose.x, -1e7, 1e7), num(pose.y, -1e4, 1e4), num(pose.z, -1e7, 1e7)
     local heading = num(pose.heading, -1e6, 1e6)
     local pitch = num(pose.pitch or 0, -protocol.MAX_TILT, protocol.MAX_TILT)

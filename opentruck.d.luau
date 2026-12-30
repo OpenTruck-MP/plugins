@@ -39,8 +39,11 @@ type PropAttach = { player: Player | number, part: ("truck" | "cabin" | "trailer
 --- A prop to spawn: a model path (/model/..., .pmd), world position in metres (y = height; it is not put on the ground for you) and angles in degrees (heading counter-clockwise from above, 0 = facing -z). ground = true puts it on the ground (y then = metres above it) with ot.world.raycast once the nearest player's game answers. save = true keeps it (autosave, or your layout `layout`, see loadLayout). solid = true: trucks collide with it (every game builds a static collider from the model's .pmc; AI traffic ignores it; never on attached props).
 type PropSpec = { model: string, x: number, y: number, z: number, heading: number?, pitch: number?, roll: number?, look: string?, variant: string?, light: PropLight?, solid: boolean?, attach: PropAttach?, save: boolean?, layout: string?, ground: boolean? }
 
---- ot.props.update: the fields to change.
+--- ot.props.update: the fields to change. onPropPlace can return it too (save does nothing there).
 type PropChanges = { model: string?, x: number?, y: number?, z: number?, heading: number?, pitch: number?, roll: number?, look: string?, variant: string?, light: PropLight?, solid: boolean?, attach: (PropAttach | false)?, save: boolean? }
+
+--- What a player wants to place (onPropPlace). id is the prop they are changing, nil for a new one. ot.props.get(id) still gives it as it was.
+type PropRequest = { id: number?, model: string, x: number, y: number, z: number, heading: number, light: PropLight, solid: boolean, attachedTo: number?, part: string? }
 
 --- A prop on the server. owner = the plugin that made it ("" = a player's; placedBy = their id, 0 for a layout's). For an attached prop x/y/z is the pose it had when attached.
 type Prop = { id: number, model: string, x: number, y: number, z: number, heading: number, light: PropLight, solid: boolean, owner: string, placedBy: number, saved: boolean, layout: string?, attachedTo: number?, part: string? }
@@ -194,6 +197,8 @@ declare opentruck: {
     onShutdown: (handler: () -> ()) -> (),
     --- A plugin is about to unload or reload. self is true when it is this one (onUnload comes next), id is its plugin id. A plugin that is stopped for errors doesn't hear about itself.
     onPluginShutdown: (handler: (self: boolean, id: string) -> ()) -> (),
+    --- A player places a prop, or moves or changes one (prop.id is set then). Only for players --prop-roles allows, not for props that plugins or layouts place. Return nothing (or true) to allow it, false to refuse, a string to refuse and tell them why, or a table with the fields to change. An error refuses it. Handlers chain: each sees the prop as the ones before left it.
+    onPropPlace: (handler: (p: Player, prop: PropRequest) -> (boolean | string | PropChanges)?) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.
@@ -261,6 +266,8 @@ declare opentruck: {
         get: (id: number) -> Prop?,
         --- Every prop on the server (players' and plugins').
         list: () -> { Prop },
+        --- Whether players may place this model: false when the host has a list (_prop_models.txt) and it isn't on it. Your own props aren't checked, so ask this before placing what a player picked.
+        allowed: (model: string) -> boolean,
         --- Puts <layouts>/<name>.props in the world as your props and keeps that file in step: spawn{save = true, layout = name} adds to it, update/remove change it (written 2 s after a change). A layout that doesn't exist yet starts empty. Returns how many props it had. Names are shared with players' layouts (`model layout ...`).
         loadLayout: (name: string) -> (number?, string?),
         --- Takes a loaded layout's props out of the world (the file stays). Returns how many went.
