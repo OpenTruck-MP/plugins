@@ -1,0 +1,7 @@
+# How many jobs are on offer at once
+slots = 3
+# Minutes until the oldest one is swapped for a new one, at least 1
+rotate_minutes = 20
+# How long the trips are, in kilometres
+min_km = 150
+max_km = 900

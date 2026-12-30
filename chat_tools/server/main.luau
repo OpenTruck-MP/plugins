@@ -1,13 +1,18 @@
 -- Chat tools: MOTD on join and /motd, a word filter (onChat), /roll, /where and /seen.
 local ot = require("./opentruck")
 
-local MOTD = "Welcome to the server! Be nice, drive safe. /help lists the commands."
-local BLOCKED_WORDS = { "badword", "spoilers" } -- lower case; matched anywhere in a word
+local MOTD: string = ot.settings.motd
+local BLOCKED_WORDS: { string } = {} -- lower case; matched anywhere in a word
+for _, word in ot.settings.blocked_words do
+    if word ~= "" then
+        table.insert(BLOCKED_WORDS, string.lower(word))
+    end
+end
 local last_seen: { [string]: number } = {} -- name -> ot.now() when they left
 
 ot.onPlayerJoin(function(p)
     ot.after(3, function() -- after the client has its chat window up
-        if p.online then
+        if p.online and MOTD ~= "" then
             p:send(MOTD)
         end
     end)

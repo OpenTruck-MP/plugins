@@ -1,0 +1,4 @@
+# What players see when they join and with /motd. "" = nothing when they join
+motd = "Welcome to the server! Be nice, drive safe. /help lists the commands."
+# These become stars in chat, also in the middle of a word
+blocked_words = ["badword", "spoilers"]

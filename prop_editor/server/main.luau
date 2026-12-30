@@ -7,7 +7,7 @@ local protocol = require("@shared/protocol")
 -- These roles may always place props, compared lower-case ("Admin" there = admin here). For others the host types
 -- `role allow <role> prop_editor.place`.
 local ALLOWED_ROLES: { [string]: boolean } = { owner = true, admin = true }
-local PER_PLAYER = 50       -- props one player may place per session
+local PER_PLAYER: number = ot.settings.per_player -- props one player may place per session
 local RATE, BURST = 4, 8    -- place requests per second (token bucket)
 
 type Session = { placed: { number }, tokens: number, at: number, model: string? }

@@ -1,9 +1,9 @@
 -- Ghost on pause: a paused player is a ghost (everyone drives through them, they through everyone) until they unpause;
 -- each client then keeps the ghost until the trucks are apart. The clients' own rule (rvghost auto), run by the server.
--- Newcomers are ghosts for JOIN_GHOST_SECONDS too, so nobody spawns inside a solid truck.
+-- Newcomers are ghosts for `join_ghost_seconds` (settings.toml) too, so nobody spawns inside a solid truck.
 local ot = require("./opentruck")
 
-local JOIN_GHOST_SECONDS = 10
+local JOIN_GHOST_SECONDS: number = ot.settings.join_ghost_seconds
 
 if not ot.ghost.takeOver() then
     error(`the ghost policy is already taken by plugin '{ot.ghost.owner()}'`)

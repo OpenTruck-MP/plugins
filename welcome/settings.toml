@@ -1,0 +1,2 @@
+# Nobody can join with one of these names
+blocked_names = ["BadName"]

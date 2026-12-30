@@ -2,7 +2,10 @@
 local ot = require("./opentruck")
 local greeting = require("../shared/greeting")
 
-local BLOCKED: { [string]: boolean } = { ["BadName"] = true }
+local BLOCKED: { [string]: boolean } = {}
+for _, name in ot.settings.blocked_names do
+    BLOCKED[name] = true
+end
 local joins = 0
 
 ot.onLoad(function()

@@ -1,8 +1,8 @@
--- Evening storm: rain for STORM_MINUTES at the top of every real hour, and never two rains in a row otherwise.
+-- Evening storm: rain for `minutes` (settings.toml) at the top of every real hour, and never two rains in a row otherwise.
 -- Everything else is the server's own roll (--rain-chance).
 local ot = require("./opentruck")
 
-local STORM_MINUTES = 10
+local STORM_MINUTES: number = ot.settings.minutes
 local last_hour = -1
 
 ot.every(30, function()

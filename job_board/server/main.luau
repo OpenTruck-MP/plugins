@@ -1,4 +1,4 @@
--- Job board: keeps SLOTS server contracts on offer and swaps the oldest for a new one every ROTATE_MINUTES.
+-- Job board: keeps `slots` server contracts on offer and swaps the oldest for a new one every `rotate_minutes` (settings.toml).
 -- Contracts start at a job point near a random online player (ot.jobs.nearest, the server's company table) and go to a
 -- company that accepts the cargo, MIN_KM..MAX_KM away. Base-game map only: the server doesn't know who owns which map
 -- DLC, and a player without it can't take the job. Without a table or anyone online it falls back to FALLBACK.
@@ -6,11 +6,11 @@
 -- jobs (`job post`) are never touched.
 local ot = require("./opentruck")
 
-local SLOTS = 3
-local ROTATE_MINUTES = 20
+local SLOTS: number = ot.settings.slots
+local ROTATE_MINUTES: number = math.max(1, ot.settings.rotate_minutes)
 local NEAR_POINTS = 8 -- pick the source among this many job points nearest the player
 local KM_PER_METRE = 0.024 -- straight game metres -> road km, roughly (docs/11 "Distance")
-local MIN_KM, MAX_KM = 150, 900
+local MIN_KM: number, MAX_KM: number = ot.settings.min_km, ot.settings.max_km
 
 -- Base-game companies and cargo (opentruck-work\jobs\catalog.json, docs/11), when nothing better is known.
 local FALLBACK: { ot.JobSpec } = {

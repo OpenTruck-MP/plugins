@@ -6,6 +6,8 @@ Plugins for an opentruck server, written in [Luau](https://luau.org/). Use them 
 
 Copy its folder into the `plugins` folder next to your server, then run `plugin reload all` in the admin page.
 
+To change how it works, edit `layouts/plugin_settings/<id>.toml` next to your server and run `plugin reload <id>`. Updates don't touch that file.
+
 ## What's here
 
 - `welcome`: greets players, says who joins and leaves

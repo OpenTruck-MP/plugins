@@ -308,6 +308,8 @@ declare opentruck: {
         --- p:setMoney(amount), also for someone offline.
         set: (p: Player | string, amount: number) -> (boolean, string?),
     },
+    --- This plugin's settings: the defaults in its settings.toml, with what the host changed in plugin_settings/<id>.toml. Read-only, and read again when the plugin is loaded.
+    settings: { [string]: any },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
     --- This plugin, from its plugin.toml.
