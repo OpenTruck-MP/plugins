@@ -13,8 +13,8 @@ export type JoinRequest = { name: string, ip: string, port: number }
 --- A job to post: game token names (a-z 0-9 _, <= 12 chars) as in `job post`; hours default 72, urgency 0..2 (default 2).
 export type JobSpec = { srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number?, urgency: number? }
 
---- A job on the server; owner = the plugin that posted it, "" = an admin (`job post`).
-export type Job = { id: number, srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number, urgency: number, owner: string }
+--- A job on the server; owner = the plugin that posted it, "" = an admin (`job post`). onlyFor = the player p:offerJob gave it to, nil = everyone.
+export type Job = { id: number, srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number, urgency: number, owner: string, onlyFor: Player? }
 
 --- A company in a city (ot.jobs.companies / nearest): tokens for JobSpec, world position (game metres, y = height), the map DLC it needs ("" = base game, e.g. "dlc_tx"); distance only from nearest.
 export type JobPoint = { company: string, city: string, cityName: string, x: number, y: number, z: number, dlc: string, distance: number? }
@@ -149,6 +149,8 @@ export type Player = {
     setMapHidden: (self: Player, hidden: boolean) -> boolean,
     --- Their balance on this server, shared by all plugins. Not the money in their game. 0 for a player without a key.
     money: number,
+    --- A job only they see in their freight market. Returns its id for ot.jobs.remove, or nil and why: they are gone, or have 10 already. It goes away when they leave or your plugin unloads.
+    offerJob: (self: Player, job: JobSpec) -> (number?, string?),
     --- Adds a whole number to their balance; a negative one takes. false and why when they don't have enough: nothing changes then.
     addMoney: (self: Player, amount: number) -> (boolean, string?),
     --- Sets their balance, a whole number from 0.
