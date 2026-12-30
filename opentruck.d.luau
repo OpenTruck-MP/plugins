@@ -60,17 +60,20 @@ type Contact = { ghosted: boolean, closing: number, part: VehiclePart, otherPart
 --- beforeContact details. gap: metres between them; closing: m/s; seconds: until the boxes meet if both keep their velocity; throttle: p's pedal 0..1 (0 when their client doesn't send it).
 type ContactWarning = { gap: number, closing: number, seconds: number, throttle: number, part: VehiclePart, otherPart: VehiclePart, ghosted: boolean }
 
---- A circle around x/z with radius r (metres, up to 100000). It counts at any height.
-type ZoneShape = { circle: { x: number, z: number, r: number } }
+--- One of the two: a circle around x/z with radius r (metres, up to 100000), or 3 to 100 corners in order. It counts at any height.
+type ZoneShape = { circle: { x: number, z: number, r: number }?, polygon: { { x: number, z: number } }? }
+
+--- What a zone does by itself. ghost: players in it are ghosts, others drive through them.
+type ZoneEffects = { ghost: boolean? }
 
 --- A zone to make: your own name for it (up to 64 characters), where it is, and anything you want back in the events.
-type ZoneSpec = { id: string, shape: ZoneShape, data: any? }
+type ZoneSpec = { id: string, shape: ZoneShape, effects: ZoneEffects?, data: any? }
 
---- ot.zones.update: the fields to change.
-type ZoneChanges = { shape: ZoneShape?, data: any? }
+--- ot.zones.update: the fields to change. effects replaces all of them.
+type ZoneChanges = { shape: ZoneShape?, effects: ZoneEffects?, data: any? }
 
 --- One of your zones. data is the value you gave it, not a copy.
-type Zone = { id: string, shape: ZoneShape, data: any? }
+type Zone = { id: string, shape: ZoneShape, effects: ZoneEffects, data: any? }
 
 --- One player's saved values (ot.store.player). Call them with a dot: wallet.get("money").
 type Store = { get: (key: string) -> any, set: (key: string, value: any) -> (boolean, string?), keys: (prefix: string?) -> { string } }
@@ -132,7 +135,7 @@ declare class Player
     traffic: "local" | "off"
     --- Sets their AI traffic. Only after ot.traffic.takeOver() (false otherwise, or if they are gone).
     function setTraffic(self, mode: "local" | "off"): boolean
-    --- A ghost because a plugin says so (ot.ghost), or in one of the host's ghost zones.
+    --- A ghost because a plugin says so (ot.ghost), or in a ghost zone.
     ghost: boolean
     --- Makes them a ghost, or solid again, for everyone. Only after ot.ghost.takeOver() (false otherwise, or if gone).
     function setGhost(self, ghost: boolean): boolean
@@ -307,7 +310,7 @@ declare opentruck: {
     zones: {
         --- Makes a zone. onZoneEnter runs with the next server tick for players who are already in it. false and why if you have one with this id already, or 1000 zones. Zones aren't saved: make them again when your plugin loads.
         create: (zone: ZoneSpec) -> (boolean, string?),
-        --- Moves or resizes one of your zones, or gives it other data: only the fields you give. Players it moves onto or away from get their enter or exit.
+        --- Moves or resizes one of your zones, or gives it other effects or data: only the fields you give. Players it moves onto or away from get their enter or exit.
         update: (id: string, changes: ZoneChanges) -> (boolean, string?),
         --- Removes one of your zones, without an onZoneExit for the players in it. false if you have none with this id.
         remove: (id: string) -> boolean,
