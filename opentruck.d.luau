@@ -87,6 +87,9 @@ type HttpReply = { status: number, ok: boolean, body: string, json: any, headers
 --- fatigue, fines and fuel are true or false. speedLimit is in km/h, false = no limiter. trafficDensity is 0 to 10.
 type RuleName = "fatigue" | "fines" | "fuel" | "speedLimit" | "trafficDensity"
 
+--- onFine. paid is less than amount when they didn't have enough. by = the id of the plugin that fined them.
+type Fine = { amount: number, paid: number, reason: string, by: string }
+
 declare class Player
     --- Session id (reused after the player leaves; handles compare by session).
     id: number
@@ -166,6 +169,8 @@ declare class Player
     function offerJob(self, job: JobSpec): (number?, string?)
     --- Adds a whole number to their balance; a negative one takes. false and why when they don't have enough: nothing changes then.
     function addMoney(self, amount: number): (boolean, string?)
+    --- Fines them: takes the amount from their balance, or all they have if that's less, and tells them why. Returns what they paid, or nil and why: they are gone, or have no key. Never touches the money in their game.
+    function fine(self, amount: number, reason: string): (number?, string?)
     --- Sets their balance, a whole number from 0.
     function setMoney(self, amount: number): (boolean, string?)
     --- Kick with an optional reason shown to them (60 s rejoin block). false if gone.
@@ -229,6 +234,8 @@ declare opentruck: {
     onPluginShutdown: (handler: (self: boolean, id: string) -> ()) -> (),
     --- A player places a prop, or moves or changes one (prop.id is set then). Only for players --prop-roles allows, not for props that plugins or layouts place. Return nothing (or true) to allow it, false to refuse, a string to refuse and tell them why, or a table with the fields to change. An error refuses it. Handlers chain: each sees the prop as the ones before left it.
     onPropPlace: (handler: (p: Player, prop: PropRequest) -> (boolean | string | PropChanges)?) -> (),
+    --- A player was fined, by this plugin or another one (p:fine). The money is already gone.
+    onFine: (handler: (p: Player, fine: Fine) -> ()) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.

@@ -1,0 +1,9 @@
+# How close an officer has to be, in metres
+radar_range = 500
+fine_range = 200
+# The highest fine
+max_fine = 5000
+# How long until the same player can be fined again, in seconds
+wait = 60
+# Tell everyone about each fine
+announce = false

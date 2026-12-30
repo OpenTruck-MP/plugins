@@ -1,0 +1,8 @@
+# Players as police: /radar shows how fast the trucks near you are, /fine takes money from someone's balance on the server.
+# For roles you allow police.duty. Off until you turn it on.
+id = "police"
+name = "Police"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = false

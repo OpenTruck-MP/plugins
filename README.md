@@ -20,6 +20,7 @@ To change how it works, edit `layouts/plugin_settings/<id>.toml` next to your se
 - `break_reminder`: warns you when you're tired
 - `ghost_alert`: tells you when others can drive through you
 - `votes`: `/vote` to kick someone or change the weather or time (off, set `enabled = true`)
+- `police`: `/radar` and `/fine` for roles you allow `police.duty` (off too)
 - `ghost_on_pause`: ghosts paused players (off, set `enabled = true`)
 - `traffic_auto`: turns AI traffic off when players get close (off too)
 
