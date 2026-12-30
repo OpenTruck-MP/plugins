@@ -84,6 +84,9 @@ type HttpOptions = { headers: { [string]: string }?, json: any, body: string?, t
 --- A website's answer. ok = the status is 200 to 299. json = the body as a table, when the site says it's JSON. Header names are lower case. url = where it came from, after redirects.
 type HttpReply = { status: number, ok: boolean, body: string, json: any, headers: { [string]: string }, url: string }
 
+--- fatigue, fines and fuel are true or false. speedLimit is in km/h, false = no limiter. trafficDensity is 0 to 10.
+type RuleName = "fatigue" | "fines" | "fuel" | "speedLimit" | "trafficDensity"
+
 declare class Player
     --- Session id (reused after the player leaves; handles compare by session).
     id: number
@@ -320,6 +323,13 @@ declare opentruck: {
         list: () -> { Zone },
         --- Who is in one of your zones, as of the last server tick.
         players: (id: string) -> { Player },
+    },
+    --- Game settings the server decides for everyone (docs/18 "Rules").
+    rules: {
+        --- What a rule is now, from you, another plugin or the host. nil = every player's own setting.
+        get: (rule: RuleName) -> (boolean | number)?,
+        --- Sets a rule for everyone, over what the host chose. nil takes yours back, which also happens when your plugin unloads. false if another plugin has set that rule.
+        set: (rule: RuleName, value: (boolean | number)?) -> boolean,
     },
     --- Values that are still there after a restart, only for this plugin (docs/18 "Storage").
     store: {
