@@ -75,6 +75,12 @@ type Zone = { id: string, shape: ZoneShape, data: any? }
 --- One player's saved values (ot.store.player). Call them with a dot: wallet.get("money").
 type Store = { get: (key: string) -> any, set: (key: string, value: any) -> (boolean, string?), keys: (prefix: string?) -> { string } }
 
+--- ot.http: json = a table to send as JSON, or body = text. timeout in seconds, 1 to 30 (default 10).
+type HttpOptions = { headers: { [string]: string }?, json: any, body: string?, timeout: number? }
+
+--- A website's answer. ok = the status is 200 to 299. json = the body as a table, when the site says it's JSON. Header names are lower case. url = where it came from, after redirects.
+type HttpReply = { status: number, ok: boolean, body: string, json: any, headers: { [string]: string }, url: string }
+
 declare class Player
     --- Session id (reused after the player leaves; handles compare by session).
     id: number
@@ -345,6 +351,17 @@ declare opentruck: {
         on: (plugin: string, event: string, fn: (...any) -> ()) -> (),
         --- Whether a plugin with this id is loaded and has a server part.
         running: (plugin: string) -> boolean,
+    },
+    --- Web requests, for the sites in allowed_hosts. Off until the host turns it on (docs/18 "Web requests").
+    http: {
+        --- Asks a website. done(reply) when it answered, whatever the status (see reply.ok), done(nil, why) when it didn't. Returns false and why when it may not be sent: the host turned it off, the site isn't in allowed_hosts, or too many (60 a minute).
+        get: (url: string, done: (reply: HttpReply?, err: string?) -> (), options: HttpOptions?) -> (boolean, string?),
+        --- Sends something to a website: json = a table, or body = text. Without done, a failure only goes to the log.
+        post: (url: string, options: HttpOptions?, done: ((reply: HttpReply?, err: string?) -> ())?) -> (boolean, string?),
+        --- The same with any method.
+        request: (method: "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE", url: string, options: HttpOptions?, done: ((reply: HttpReply?, err: string?) -> ())?) -> (boolean, string?),
+        --- Whether the host turned on web requests for this plugin.
+        enabled: () -> boolean,
     },
     --- The API version this server runs (plugin.toml `api`).
     api: number,
