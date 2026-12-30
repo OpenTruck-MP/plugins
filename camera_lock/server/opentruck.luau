@@ -159,6 +159,8 @@ export type Player = {
     hoursOnline: number,
     --- New here (--guest-hours): others drive through them and they can't place props.
     guest: boolean,
+    --- Players with the same number drive in one group (/group). 0 = in no group. The numbers are only good until the server restarts.
+    group: number,
     --- Their balance on this server, shared by all plugins. Not the money in their game. 0 for a player without a key.
     money: number,
     --- A job only they see in their freight market. Returns its id for ot.jobs.remove, or nil and why: they are gone, or have 10 already. It goes away when they leave or your plugin unloads.
