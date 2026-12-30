@@ -139,7 +139,7 @@ export type Player = {
     traffic: "local" | "off",
     --- Sets their AI traffic. Only after ot.traffic.takeOver() (false otherwise, or if they are gone).
     setTraffic: (self: Player, mode: "local" | "off") -> boolean,
-    --- A ghost because a plugin says so (ot.ghost), or in a ghost zone.
+    --- A ghost because a plugin says so (ot.ghost), in a ghost zone, or a guest.
     ghost: boolean,
     --- Makes them a ghost, or solid again, for everyone. Only after ot.ghost.takeOver() (false otherwise, or if gone).
     setGhost: (self: Player, ghost: boolean) -> boolean,
@@ -153,6 +153,12 @@ export type Player = {
     mapHidden: boolean,
     --- Hides their dot from every other player's world map and minimap (they still see their own truck). Undone when your plugin unloads. false if they are gone.
     setMapHidden: (self: Player, hidden: boolean) -> boolean,
+    --- How many hours they have driven on this server, all visits. Standing still doesn't count.
+    hoursDriven: number,
+    --- How many hours they were on this server, all visits.
+    hoursOnline: number,
+    --- New here (--guest-hours): others drive through them and they can't place props.
+    guest: boolean,
     --- Their balance on this server, shared by all plugins. Not the money in their game. 0 for a player without a key.
     money: number,
     --- A job only they see in their freight market. Returns its id for ot.jobs.remove, or nil and why: they are gone, or have 10 already. It goes away when they leave or your plugin unloads.
