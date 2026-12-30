@@ -132,7 +132,7 @@ declare class Player
     traffic: "local" | "off"
     --- Sets their AI traffic. Only after ot.traffic.takeOver() (false otherwise, or if they are gone).
     function setTraffic(self, mode: "local" | "off"): boolean
-    --- A ghost by the plugin ghost policy (ot.ghost); false without one.
+    --- A ghost because a plugin says so (ot.ghost), or in one of the host's ghost zones.
     ghost: boolean
     --- Makes them a ghost, or solid again, for everyone. Only after ot.ghost.takeOver() (false otherwise, or if gone).
     function setGhost(self, ghost: boolean): boolean

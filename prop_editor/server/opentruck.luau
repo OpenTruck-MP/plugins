@@ -133,7 +133,7 @@ export type Player = {
     traffic: "local" | "off",
     --- Sets their AI traffic. Only after ot.traffic.takeOver() (false otherwise, or if they are gone).
     setTraffic: (self: Player, mode: "local" | "off") -> boolean,
-    --- A ghost by the plugin ghost policy (ot.ghost); false without one.
+    --- A ghost because a plugin says so (ot.ghost), or in one of the host's ghost zones.
     ghost: boolean,
     --- Makes them a ghost, or solid again, for everyone. Only after ot.ghost.takeOver() (false otherwise, or if gone).
     setGhost: (self: Player, ghost: boolean) -> boolean,
