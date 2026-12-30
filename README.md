@@ -13,7 +13,7 @@ Copy its folder into the `plugins` folder next to your server, then run `plugin 
 - `job_board`: keeps three jobs on offer near the players
 - `storm`: ten minutes of rain every hour
 - `map_roles`: colours players on the map by role
-- `prop_editor`: `/place` objects in the world (admins only)
+- `prop_editor`: `/place` objects in the world (admins, or roles you allow `prop_editor.place`)
 - `camera_lock`: locks your own camera
 - `break_reminder`: warns you when you're tired
 - `ghost_alert`: tells you when others can drive through you

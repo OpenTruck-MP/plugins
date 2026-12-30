@@ -81,6 +81,8 @@ export type Player = {
     key: string,
     --- Server role (roles.txt); "" = plain member.
     role: string,
+    --- Whether the host allows them this, like p:can("jobs.post"). Start the name with your plugin's id. Granted with `role allow <role> <permission>`; nobody has it until then. false if they are gone.
+    can: (self: Player, permission: string) -> boolean,
     --- IP address; "" once gone.
     ip: string,
     --- World position (game metres), from their last state.

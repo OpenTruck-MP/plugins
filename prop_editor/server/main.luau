@@ -1,10 +1,11 @@
--- Prop editor, server part: who may place props (ALLOWED_ROLES) and the checks on everything a client sends. The client part
+-- Prop editor, server part: who may place props (`allowed`) and the checks on everything a client sends. The client part
 -- (client/main.luau) only asks; the props are made here with ot.props.spawn (saved: they stay across restarts, and players
 -- can't move or delete them with `model` commands).
 local ot = require("@opentruck")
 local protocol = require("@shared/protocol")
 
--- Roles from the server's _roles.txt (docs/04), compared lower-case ("Admin" there = admin here).
+-- These roles may always place props, compared lower-case ("Admin" there = admin here). For others the host types
+-- `role allow <role> prop_editor.place`.
 local ALLOWED_ROLES: { [string]: boolean } = { owner = true, admin = true }
 local PER_PLAYER = 50       -- props one player may place per session
 local RATE, BURST = 4, 8    -- place requests per second (token bucket)
@@ -23,7 +24,7 @@ local function session(p: any): Session
 end
 
 local function allowed(p: any): boolean
-    return ALLOWED_ROLES[string.lower(p.role)] == true
+    return ALLOWED_ROLES[string.lower(p.role)] == true or p:can("prop_editor.place")
 end
 
 local function reply(p: any, msg: { [string]: any })
