@@ -21,6 +21,9 @@ type JobPoint = { company: string, city: string, cityName: string, x: number, y:
 --- ot.jobs.cargo(company).
 type CompanyCargo = { sends: { string }, accepts: { string } }
 
+--- ot.time.get(). seconds = since midnight, rate = game seconds per real second.
+type GameTime = { hour: number, minute: number, seconds: number, rate: number }
+
 --- ot.weather.get().
 type Weather = { rain: boolean, secondsLeft: number }
 
@@ -187,6 +190,10 @@ declare opentruck: {
     onZoneEnter: (handler: (p: Player, zone: Zone) -> ()) -> (),
     --- A player's truck left one of your zones: 2 m past the edge, so parking on it doesn't repeat. Also when they leave the server (p.online is false then).
     onZoneExit: (handler: (p: Player, zone: Zone) -> ()) -> (),
+    --- The server is stopping. Everyone is still online, so p:send works. onUnload comes after it. Not when the server is killed or crashes.
+    onShutdown: (handler: () -> ()) -> (),
+    --- A plugin is about to unload or reload. self is true when it is this one (onUnload comes next), id is its plugin id. A plugin that is stopped for errors doesn't hear about itself.
+    onPluginShutdown: (handler: (self: boolean, id: string) -> ()) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.
@@ -201,6 +208,15 @@ declare opentruck: {
         nearest: (x: number, z: number, count: number?, baseOnly: boolean?) -> { JobPoint },
         --- What a company (token, e.g. "sf_port") sends and accepts: base-game cargo tokens for JobSpec.cargo. A job needs a cargo the source sends and the target accepts.
         cargo: (company: string) -> CompanyCargo,
+    },
+    --- The time of day, the same for everyone (docs/08).
+    time: {
+        --- The time of day everyone has now. nil until somebody set it or the first player joined.
+        get: () -> GameTime?,
+        --- Sets the time of day for everyone now, like the `time` command.
+        set: (hour: number, minute: number?) -> (),
+        --- How many game seconds go by in a real one, for everyone, until the server restarts.
+        setRate: (rate: number) -> (),
     },
     --- The shared weather (docs/08).
     weather: {
