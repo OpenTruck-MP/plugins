@@ -1,0 +1,7 @@
+# Players decide: /vote kick <player>, /vote rain, clear, day or night. Off until you turn it on, because of the kicks.
+id = "votes"
+name = "Votes"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = false

@@ -1,0 +1,12 @@
+# What players can vote about: "kick", "rain", "clear" (no rain), "day" (10:00) and "night" (22:00)
+topics = ["kick", "rain", "clear", "day", "night"]
+# How long a vote takes, in seconds
+seconds = 45
+# It passes when more than this many percent of the votes are yes
+percent = 60
+# And at least this many players said yes. The one who asks counts
+min_yes = 3
+# How long a player waits before they can start another one, in minutes
+wait = 5
+# Players with a role can't be voted out
+protect_roles = true
