@@ -6,7 +6,7 @@ local orders = require("./orders")
 type Desk = { found: { loads.Load }, load: loads.Load?, driver: string?, note: string } -- driver = the key of the picked one
 
 local MAX_LOADS, MAX_DRIVERS = 8, 50
-local MAX_CITIES = 270 -- two lists of them still fit on a page, with more you type the name
+local MAX_ROWS = 600 -- of a page, cities count too
 
 local menu = {}
 local cities = loads.cities()
@@ -33,8 +33,9 @@ local function add(items: { ot.MenuItem }, item: ot.MenuItem)
     table.insert(items, item)
 end
 
-local function city_field(id: string, text: string): ot.MenuItem
-    if #cities > MAX_CITIES then
+-- A list to pick from, or a field to type the name in when two lists and the drivers don't fit on a page.
+local function city_field(id: string, text: string, drivers: number): ot.MenuItem
+    if 2 * #cities + MAX_LOADS + drivers > MAX_ROWS then
         return { type = "input", id = id, text = text, hint = "City", max = 40 }
     end
     return { type = "select", id = id, text = text, options = cities :: any, hint = "City" }
@@ -61,8 +62,8 @@ local function add_desk(items: { ot.MenuItem }, desk: Desk)
     local order = if driver then orders.of[driver.key] else nil
     local parts: { ot.MenuItem } = {
         { type = "text", text = "1. Find a load", style = "title" },
-        city_field("from", "From"),
-        city_field("to", "To"),
+        city_field("from", "From", #driver_rows),
+        city_field("to", "To", #driver_rows),
         { type = "button", id = "find", text = "Find loads" },
         { type = "list", id = "loads", rows = load_rows, hint = "No loads yet" },
         { type = "text", text = "2. Pick a driver", style = "title" },
