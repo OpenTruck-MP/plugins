@@ -87,6 +87,21 @@ type HttpOptions = { headers: { [string]: string }?, json: any, body: string?, t
 --- A website's answer. ok = the status is 200 to 299. json = the body as a table, when the site says it's JSON. Header names are lower case. url = where it came from, after redirects.
 type HttpReply = { status: number, ok: boolean, body: string, json: any, headers: { [string]: string }, url: string }
 
+--- One choice of a select. text is what they see, without it the id.
+type MenuOption = { id: string, text: string? }
+
+--- A row of a list: text, a second line under it, and a button with this text at its end. Without one it can't be pressed.
+type MenuRow = { id: string, text: string?, detail: string?, button: string?, disabled: boolean? }
+
+--- One thing on a page. All but text and line need an id, each its own. text is the text, the button's, or the label of a field. input: value, hint (shown while it's empty), max bytes (100, 300 at most). number: value, min, max, step. select: options, value = the id of the chosen one, hint; they can search in it. toggle: value true or false. list: rows, hint = the text when there are none, search = a search field above it. live = a change of this field comes as an event of its own. sameLine puts it next to the one before.
+type MenuItem = { type: "text" | "button" | "input" | "number" | "select" | "toggle" | "list" | "line", id: string?, text: string?, style: ("plain" | "title" | "dim" | "good" | "bad" | "warn" | "accent")?, value: (string | number | boolean)?, hint: string?, min: number?, max: number?, step: number?, options: { MenuOption | string }?, rows: { MenuRow }?, live: boolean?, disabled: boolean?, sameLine: boolean?, search: boolean? }
+
+--- A page in the F2 menu: title is its name there (32 bytes), 100 items at most, and 600 options and rows together. can = a permission: who doesn't have it doesn't see the page and can't press anything on it. reset = forget what they typed.
+type MenuPage = { title: string, items: { MenuItem }, can: string?, reset: boolean? }
+
+--- id = the button, list or live field. row = the id of the row in a list. values = every field of the page by its id: a string, a number or a boolean, nil for a select with nothing chosen. Checked against the page you showed last: min and max, max bytes and the options hold, and the button is there.
+type MenuEvent = { id: string, kind: "click" | "change", row: string?, values: { [string]: any } }
+
 --- fatigue, fines and fuel are true or false. speedLimit is in km/h, false = no limiter. trafficDensity is 0 to 10. gameJobs false = the game's job lists only have this server's jobs.
 type RuleName = "fatigue" | "fines" | "fuel" | "speedLimit" | "trafficDensity" | "gameJobs"
 
@@ -174,6 +189,8 @@ declare class Player
     job: PlayerJob?
     --- Their client tells the server about jobs. false = p.job is always nil and there are no job events.
     jobsKnown: boolean
+    --- Their client shows pages of ot.menu. Not yet in onPlayerJoin, it says so a moment later.
+    hasMenus: boolean
     --- Sets their GPS to this place. On a job it's a stop on the way, the destination stays. Without x and z it clears what was set. Older clients ignore it. false if they are gone.
     function setGps(self, x: number?, z: number?): boolean
     --- Adds a whole number to their balance; a negative one takes. false and why when they don't have enough: nothing changes then.
@@ -251,6 +268,8 @@ declare opentruck: {
     onJobDeliver: (handler: (p: Player, job: PlayerJob) -> ()) -> (),
     --- A player gave up a job. If it was a server job, it's on offer to them again.
     onJobCancel: (handler: (p: Player, job: PlayerJob) -> ()) -> (),
+    --- A player pressed something on your page in their F2 menu (ot.menu), or changed a live field. Everything in it is checked against the page you showed them last.
+    onMenu: (handler: (p: Player, event: MenuEvent) -> ()) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.
@@ -336,6 +355,15 @@ declare opentruck: {
         send: (p: Player, msg: any) -> (boolean, string?),
         --- ot.net.send to everyone online. Returns how many players it was queued for (and why not, for a value that can't be sent).
         broadcast: (msg: any) -> (number, string?),
+    },
+    --- Your own page in a player's F2 menu (docs/18 "Menus"). onMenu gets what they do on it.
+    menu: {
+        --- Puts a page in this player's F2 menu, or replaces the one you have there. What they're typing stays, unless you give that field another value than last time or set page.reset. false and why when they are gone or the page is too big (24000 bytes). A mistake in the page is an error. It works before their client has said that it shows menus, and it's taken away when your plugin unloads.
+        show: (p: Player, page: MenuPage) -> (boolean, string?),
+        --- Takes your page out of their F2 menu.
+        hide: (p: Player) -> (),
+        --- Opens their F2 menu on your page, for example after a command. While they drive or type they only get a note that it's there. false when they have no page from you or their client shows no menus.
+        open: (p: Player) -> boolean,
     },
     --- `p` is about to run into `other`: the gap between them (truck and trailer boxes) is at most `metres`, they close in at >= 1 m/s with `p` moving towards `other`, their boxes meet within 10 s if both keep their velocity (passing alongside doesn't count), and `p` shows no sign of slowing down (no brake pedal, no measured deceleration). Once per approach: it fires again only after the gap opened past `metres` + 25% (at least 2 m). A head-on approach fires for both. Checked 10 times a second. 0 < metres <= 500, up to 32 registrations per plugin.
     beforeContact: (metres: number, handler: (p: Player, other: Player, warning: ContactWarning) -> ()) -> (),
