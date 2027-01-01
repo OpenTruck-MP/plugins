@@ -10,11 +10,14 @@ export type LeaveReason = "left" | "timeout" | "replaced" | "shutdown" | "kicked
 --- What onJoinRequest gets: the name and address asking to join.
 export type JoinRequest = { name: string, ip: string, port: number }
 
---- A job to post: game token names (a-z 0-9 _, <= 12 chars) as in `job post`; hours default 72, urgency 0..2 (default 2).
-export type JobSpec = { srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number?, urgency: number? }
+--- A job to post: game token names (a-z 0-9 _, <= 12 chars) as in `job post`; hours default 72, urgency 0..2 (default 2). pay = what the server adds to their balance (p.money) when they deliver it, once per player, on top of what the game pays. Posting fails when the server's company table doesn't have the destination.
+export type JobSpec = { srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number?, urgency: number?, pay: number? }
+
+--- A job a player is on, or just finished. id = the server job, nil for one of the game's own. km = planned, or driven once delivered. gameMoney = what the game pays them, or the penalty of a cancelled job. damage = of the cargo, 0..1, once delivered. pay = what the server promised on top, paid = what it gave for this delivery. checked = the server saw them far from the destination and then at it. Without that, it's only their client's word.
+export type PlayerJob = { id: number?, srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, km: number, gameMoney: number, damage: number, loaded: boolean, pay: number, paid: number, checked: boolean }
 
 --- A job on the server; owner = the plugin that posted it, "" = an admin (`job post`). onlyFor = the player p:offerJob gave it to, nil = everyone.
-export type Job = { id: number, srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number, urgency: number, owner: string, onlyFor: Player? }
+export type Job = { id: number, srcCompany: string, srcCity: string, dstCompany: string, dstCity: string, cargo: string, hours: number, urgency: number, pay: number, owner: string, onlyFor: Player? }
 
 --- A company in a city (ot.jobs.companies / nearest): tokens for JobSpec, world position (game metres, y = height), the map DLC it needs ("" = base game, e.g. "dlc_tx"); distance only from nearest.
 export type JobPoint = { company: string, city: string, cityName: string, x: number, y: number, z: number, dlc: string, distance: number? }
@@ -168,6 +171,12 @@ export type Player = {
     money: number,
     --- A job only they see in their freight market. Returns its id for ot.jobs.remove, or nil and why: they are gone, or have 10 already. It goes away when they leave or your plugin unloads.
     offerJob: (self: Player, job: JobSpec) -> (number?, string?),
+    --- The job they're on, a server job or one of the game's. nil = none, or their client doesn't say.
+    job: PlayerJob?,
+    --- Their client tells the server about jobs. false = p.job is always nil and there are no job events.
+    jobsKnown: boolean,
+    --- Sets their GPS to this place. On a job it's a stop on the way, the destination stays. Without x and z it clears what was set. Older clients ignore it. false if they are gone.
+    setGps: (self: Player, x: number?, z: number?) -> boolean,
     --- Adds a whole number to their balance; a negative one takes. false and why when they don't have enough: nothing changes then.
     addMoney: (self: Player, amount: number) -> (boolean, string?),
     --- Fines them: takes the amount from their balance, or all they have if that's less, and tells them why. Returns what they paid, or nil and why: they are gone, or have no key. Never touches the money in their game.
@@ -237,6 +246,12 @@ export type Opentruck = {
     onPropPlace: (handler: (p: Player, prop: PropRequest) -> (boolean | string | PropChanges)?) -> (),
     --- A player was fined, by this plugin or another one (p:fine). The money is already gone.
     onFine: (handler: (p: Player, fine: Fine) -> ()) -> (),
+    --- A player took a job, a server job or one of the game's own. Not for the one they were on when they joined, that's in p.job. The job events need a client that reports jobs (p.jobsKnown).
+    onJobStart: (handler: (p: Player, job: PlayerJob) -> ()) -> (),
+    --- A player delivered a job. Their client says so: look at job.checked before you give anything for it. The pay of a server job is already in their balance (job.paid).
+    onJobDeliver: (handler: (p: Player, job: PlayerJob) -> ()) -> (),
+    --- A player gave up a job. If it was a server job, it's on offer to them again.
+    onJobCancel: (handler: (p: Player, job: PlayerJob) -> ()) -> (),
     --- Server freight jobs (docs/11 "Server jobs").
     jobs: {
         --- Posts a freight job to every player's market. Returns its id, or nil and why. Your plugin's jobs are not saved and go away when it unloads.

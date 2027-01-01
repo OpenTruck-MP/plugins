@@ -1,0 +1,15 @@
+# What a job pays on top of the game's own pay, for each km with the load
+pay_per_km = 2
+# And for each empty km to the pickup
+empty_pay_per_km = 1
+# The highest pay a dispatcher can give
+max_pay = 20000
+# Find jobs for drivers on /duty while no dispatcher is on
+auto = true
+# How far the pickup of those can be, and how long the trip, in km
+auto_empty_min_km = 0
+auto_empty_max_km = 250
+auto_min_km = 150
+auto_max_km = 900
+# Also places that need a map DLC. A driver without it won't see the job
+dlc = false

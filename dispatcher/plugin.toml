@@ -1,0 +1,8 @@
+# Dispatchers give drivers their next job, with the GPS set to the pickup: /drivers, /loads, /dispatch. For roles you allow
+# dispatcher.send. Drivers who go /duty get a job by themselves when no dispatcher is on. Off until you turn it on.
+id = "dispatcher"
+name = "Dispatcher"
+version = "1.0"
+author = "opentruck"
+api = 1
+enabled = false
