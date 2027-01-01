@@ -2,6 +2,7 @@
 local ot = require("./opentruck")
 
 export type Load = { from: ot.JobPoint, to: ot.JobPoint, cargo: string }
+export type City = { id: string, text: string }
 
 local KM_PER_METRE = 0.024 -- straight game metres to road km, roughly
 
@@ -24,6 +25,22 @@ end
 
 function loads.km(x: number, z: number, to: ot.JobPoint): number
     return math.sqrt((to.x - x) ^ 2 + (to.z - z) ^ 2) * KM_PER_METRE
+end
+
+-- Every city with something to haul, by name.
+function loads.cities(): { City }
+    local seen: { [string]: boolean } = {}
+    local cities: { City } = {}
+    for _, point in points do
+        if not seen[point.city] then
+            seen[point.city] = true
+            table.insert(cities, { id = point.city, text = point.cityName })
+        end
+    end
+    table.sort(cities, function(a: City, b: City)
+        return a.text < b.text
+    end)
+    return cities
 end
 
 -- The job points of a city, by its name or its token ("Los Angeles", "los_angeles").

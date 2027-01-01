@@ -21,7 +21,7 @@ To change how it works, edit `layouts/plugin_settings/<id>.toml` next to your se
 - `ghost_alert`: tells you when others can drive through you
 - `votes`: `/vote` to kick someone or change the weather or time (off, set `enabled = true`)
 - `police`: `/radar` and `/fine` for roles you allow `police.duty` (off too)
-- `dispatcher`: `/loads` and `/dispatch` to give drivers their next job, for roles you allow `dispatcher.send` (off too)
+- `dispatcher`: gives drivers their next job from a page in F2, or with `/loads` and `/dispatch`, for roles you allow `dispatcher.send` (off too)
 - `ghost_on_pause`: ghosts paused players (off, set `enabled = true`)
 - `traffic_auto`: turns AI traffic off when players get close (off too)
 
