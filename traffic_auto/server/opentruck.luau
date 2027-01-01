@@ -88,8 +88,8 @@ export type HttpOptions = { headers: { [string]: string }?, json: any, body: str
 --- A website's answer. ok = the status is 200 to 299. json = the body as a table, when the site says it's JSON. Header names are lower case. url = where it came from, after redirects.
 export type HttpReply = { status: number, ok: boolean, body: string, json: any, headers: { [string]: string }, url: string }
 
---- fatigue, fines and fuel are true or false. speedLimit is in km/h, false = no limiter. trafficDensity is 0 to 10.
-export type RuleName = "fatigue" | "fines" | "fuel" | "speedLimit" | "trafficDensity"
+--- fatigue, fines and fuel are true or false. speedLimit is in km/h, false = no limiter. trafficDensity is 0 to 10. gameJobs false = the game's job lists only have this server's jobs.
+export type RuleName = "fatigue" | "fines" | "fuel" | "speedLimit" | "trafficDensity" | "gameJobs"
 
 --- onFine. paid is less than amount when they didn't have enough. by = the id of the plugin that fined them.
 export type Fine = { amount: number, paid: number, reason: string, by: string }

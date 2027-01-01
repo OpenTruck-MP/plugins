@@ -249,6 +249,12 @@ ot.onPlayerLeave(function(p)
     end
 end)
 
+ot.onLoad(function()
+    if ot.settings.only_dispatched and not ot.rules.set("gameJobs", false) then
+        ot.log("only_dispatched: another plugin decides about the game's jobs")
+    end
+end)
+
 ot.every(20, function()
     for _, p in ot.players() do
         find_work(p)
