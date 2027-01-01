@@ -63,8 +63,8 @@ type ContactWarning = { gap: number, closing: number, seconds: number, throttle:
 --- One of the two: a circle around x/z with radius r (metres, up to 100000), or 3 to 100 corners in order. It counts at any height.
 type ZoneShape = { circle: { x: number, z: number, r: number }?, polygon: { { x: number, z: number } }? }
 
---- What a zone does by itself. ghost: players in it are ghosts, others drive through them. speedLimit: trucks can't go faster in it, 20 to 200 km/h. The lowest limit counts.
-type ZoneEffects = { ghost: boolean?, speedLimit: number? }
+--- What a zone does by itself. ghost: players in it are ghosts, others drive through them. speedLimit: trucks can't go faster in it, 20 to 200 km/h. The lowest limit counts. label: shown on the screen of who drives in, up to 48 bytes. In more than one zone it's the smallest one's.
+type ZoneEffects = { ghost: boolean?, speedLimit: number?, label: string? }
 
 --- A zone to make: your own name for it (up to 64 characters), where it is, and anything you want back in the events.
 type ZoneSpec = { id: string, shape: ZoneShape, effects: ZoneEffects?, data: any? }
